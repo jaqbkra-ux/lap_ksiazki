@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Łap Książki!</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #251b38;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+h1 {
+  color: #ffd34e;
+  font-size: 34px;
+  margin: 15px 0;
+}
+
+.info {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  font-size: 18px;
+  margin: 12px;
+}
+
+#game {
+  position: relative;
+  width: min(94vw, 650px);
+  height: min(68vh, 570px);
+  min-height: 390px;
+  margin: auto;
+  overflow: hidden;
+  border: 7px solid #9a643c;
+  border-radius: 12px;
+  background: linear-gradient(#563b51, #a16d52);
+}
+
+.shelves {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  pointer-events: none;
+}
+
+.lane {
+  border-right: 7px solid #9a643c;
+  background: rgba(30, 18, 30, 0.22);
+  position: relative;
+}
+
+.lane:last-child { border: none; }
+
+.lane::before, .lane::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: #b87942;
+  box-shadow: 0 3px 5px #26152b;
+}
+
+.lane::before { top: 26%; }
+.lane::after { top: 53%; }
+
+#books {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.book {
+  position: absolute;
+  font-size: 38px;
+  transform: translateX(-50%);
+  filter: drop-shadow(2px 3px 2px #24152b);
+}
+
+#player {
+  position: absolute;
+  bottom: 0;
+  width: 25%;
+  height: 175px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  transition: left 0.12s;
+  z-index: 3;
+}
+
+#player img {
+  height: 170px;
+  width: 115px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.basket {
+  position: absolute;
+  bottom: 37px;
+  font-size: 43px;
+  z-index: 4;
+  filter: drop-shadow(1px 2px 2px #24152b);
+}
+
+#message {
+  position: absolute;
+  inset: 0;
+  background: rgba(28, 17, 40, .88);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 5;
+  padding: 20px;
+}
+
+#message h2 {
+  color: #ffd34e;
+  font-size: 32px;
+}
+
+button {
+  background: #ffbd24;
+  border: 0;
+  border-radius: 12px;
+  padding: 13px 25px;
+  font-size: 19px;
+  font-weight: bold;
+  cursor: pointer;
+  color: #321b32;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 35px;
+  margin: 15px;
+}
+
+.controls button {
+  width: 85px;
+  font-size: 26px;
+}
+
+.hint {
+  color: #d7c8e8;
+  font-size: 13px;
+  margin: 10px;
+}
+</style>
+</head>
+<body>
+
+<h1>📚 ŁAP KSIĄŻKI! 📚</h1>
+
+<div class="info">
+  <span>⭐ Punkty: <b id="score">0</b></span>
+  <span>❤️ Życia: <b id="lives">3</b></span>
+</div>
+
+<div id="game">
+  <div class="shelves">
+    <div class="lane"></div>
+    <div class="lane"></div>
+    <div class="lane"></div>
+    <div class="lane"></div>
+  </div>
+
+  <div id="books"></div>
+
+  <div id="player">
+    <img src="assets/Fioletowy%203D.webp" alt="Fioletowa książka">
+    <div class="basket">🧺</div>
+  </div>
+
+  <div id="message">
+    <h2>Łap Książki!</h2>
+    <p>Łap spadające książki do koszyka!</p>
+    <p>Nie pozwól im spaść na podłogę.</p>
+    <button onclick="startGame()">GRAJ</button>
+  </div>
+</div>
+
+<div class="controls">
+  <button onclick="move(-1)">⬅</button>
+  <button onclick="move(1)">➡</button>
+</div>
+
+<div class="hint">
+  Sterowanie: strzałki klawiatury lub przyciski na ekranie.
+</div>
+
+<script>
+const game = document.getElementById("game");
+const player = document.getElementById("player");
+const booksBox = document.getElementById("books");
+const message = document.getElementById("message");
+
+let lane = 1;
+let score = 0;
+let lives = 3;
+let books = [];
+let running = false;
+let lastSpawn = 0;
+let lastTime = 0;
+let animationId;
+let speed = 180;
+
+function updatePlayer() {
+  player.style.left = (lane * 25) + "%";
+}
+
+function move(direction) {
+  if (!running) return;
+  lane = Math.max(0, Math.min(3, lane + direction));
+  updatePlayer();
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") move(-1);
+  if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") move(1);
+});
+
+function startGame() {
+  cancelAnimationFrame(animationId);
+  score = 0;
+  lives = 3;
+  lane = 1;
+  speed = 180;
+  books = [];
+  booksBox.innerHTML = "";
+  running = true;
+  lastSpawn = 0;
+  lastTime = 0;
+  updatePlayer();
+  updateInfo();
+  message.style.display = "none";
+  animationId = requestAnimationFrame(loop);
+}
+
+function updateInfo() {
+  document.getElementById("score").textContent = score;
+  document.getElementById("lives").textContent = lives;
+}
+
+function spawnBook() {
+  const b = document.createElement("div");
+  b.className = "book";
+  b.textContent = ["📕", "📗", "📘", "📙"][Math.floor(Math.random() * 4)];
+
+  const l = Math.floor(Math.random() * 4);
+  b.style.left = ((l + 0.5) * 25) + "%";
+  b.style.top = "-45px";
+  booksBox.appendChild(b);
+
+  books.push({ element: b, lane: l, y: -45 });
+}
+
+function loop(time) {
+  if (!running) return;
+
+  if (!lastTime) lastTime = time;
+  const dt = Math.min((time - lastTime) / 16.67, 3);
+  lastTime = time;
+
+  const now = time;
+
+  if (now - lastSpawn > Math.max(430, 1050 - score * 12)) {
+    spawnBook();
+    lastSpawn = now;
+  }
+
+  speed = 180 + score * 2;
+
+  const height = game.clientHeight;
+
+  for (let i = books.length - 1; i >= 0; i--) {
+    const b = books[i];
+    b.y += speed * dt / 60;
+    b.element.style.top = b.y + "px";
+
+    if (b.y >= height - 155) {
+      if (b.lane === lane) {
+        score++;
+      } else {
+        lives--;
+      }
+
+      b.element.remove();
+      books.splice(i, 1);
+      updateInfo();
+
+      if (lives <= 0) {
+        endGame();
+        return;
+      }
+    }
+  }
+
+  animationId = requestAnimationFrame(loop);
+}
+
+function endGame() {
+  running = false;
+  message.style.display = "flex";
+  message.innerHTML = `
+    <h2>Koniec gry!</h2>
+    <p>Twój wynik: <b>${score}</b> punktów</p>
+    <button onclick="startGame()">ZAGRAJ PONOWNIE</button>
+  `;
+}
+
+updatePlayer();
+</script>
+</body>
+</html>
