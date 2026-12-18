@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -6,320 +5,76 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Łap Książki!</title>
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: #251b38;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-}
-
-h1 {
-  color: #ffd34e;
-  font-size: 34px;
-  margin: 15px 0;
-}
-
-.info {
-  display: flex;
-  justify-content: center;
-  gap: 30px;
-  font-size: 18px;
-  margin: 12px;
-}
-
-#game {
-  position: relative;
-  width: min(94vw, 650px);
-  height: min(68vh, 570px);
-  min-height: 390px;
-  margin: auto;
-  overflow: hidden;
-  border: 7px solid #9a643c;
-  border-radius: 12px;
-  background: linear-gradient(#563b51, #a16d52);
-}
-
-.shelves {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  pointer-events: none;
-}
-
-.lane {
-  border-right: 7px solid #9a643c;
-  background: rgba(30, 18, 30, 0.22);
-  position: relative;
-}
-
-.lane:last-child { border: none; }
-
-.lane::before, .lane::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 12px;
-  background: #b87942;
-  box-shadow: 0 3px 5px #26152b;
-}
-
-.lane::before { top: 26%; }
-.lane::after { top: 53%; }
-
-#books {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.book {
-  position: absolute;
-  font-size: 38px;
-  transform: translateX(-50%);
-  filter: drop-shadow(2px 3px 2px #24152b);
-}
-
-#player {
-  position: absolute;
-  bottom: 0;
-  width: 25%;
-  height: 175px;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  transition: left 0.12s;
-  z-index: 3;
-}
-
-#player img {
-  height: 170px;
-  width: 115px;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-}
-
-.basket {
-  position: absolute;
-  bottom: 37px;
-  font-size: 43px;
-  z-index: 4;
-  filter: drop-shadow(1px 2px 2px #24152b);
-}
-
-#message {
-  position: absolute;
-  inset: 0;
-  background: rgba(28, 17, 40, .88);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  z-index: 5;
-  padding: 20px;
-}
-
-#message h2 {
-  color: #ffd34e;
-  font-size: 32px;
-}
-
-button {
-  background: #ffbd24;
-  border: 0;
-  border-radius: 12px;
-  padding: 13px 25px;
-  font-size: 19px;
-  font-weight: bold;
-  cursor: pointer;
-  color: #321b32;
-}
-
-.controls {
-  display: flex;
-  justify-content: center;
-  gap: 35px;
-  margin: 15px;
-}
-
-.controls button {
-  width: 85px;
-  font-size: 26px;
-}
-
-.hint {
-  color: #d7c8e8;
-  font-size: 13px;
-  margin: 10px;
-}
+*{box-sizing:border-box}body{margin:0;background:#21182d;color:#fff;font-family:Arial,sans-serif;text-align:center}
+h1{margin:12px 0 6px;color:#ffd45b;font-size:clamp(25px,5vw,38px);text-shadow:0 3px #63358b}
+.hud{display:flex;justify-content:center;gap:26px;margin:8px;font-weight:bold;font-size:18px}
+#stage{position:relative;width:min(96vw,760px);height:min(70vh,610px);min-height:440px;margin:0 auto;border:8px solid #704323;border-radius:14px;overflow:hidden;background:linear-gradient(#34264c 0%,#67405a 58%,#b77a4b 100%);box-shadow:0 12px 35px #100b18}
+#stage:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 24%,#291b31 24.5% 25%,transparent 25.5% 49.5%,#291b31 50% 50.5%,transparent 51% 74.5%,#291b31 75% 75.5%,transparent 76%);opacity:.28}
+.shelf{position:absolute;height:13px;background:linear-gradient(#d69a58,#78431f);border:2px solid #4b2b1d;border-radius:5px;box-shadow:0 5px 5px #1a1025;z-index:1;transform-origin:left center}
+.track{position:absolute;height:7px;background:#d9a36b;border-radius:8px;box-shadow:0 2px 3px #24152b;z-index:2;transform-origin:left center}
+.book{position:absolute;width:35px;height:26px;border:3px solid #f4d6a0;border-radius:4px 7px 7px 4px;box-shadow:2px 3px 4px #160e1e;z-index:4}
+.book:after{content:"";position:absolute;left:5px;top:3px;bottom:3px;width:3px;background:#f9e8c9;opacity:.8}
+#mascot{position:absolute;width:105px;height:145px;object-fit:contain;z-index:5;pointer-events:none;filter:drop-shadow(0 5px 4px #211322)}
+#basket{position:absolute;z-index:6;font-size:34px;line-height:1;filter:drop-shadow(1px 3px 2px #24152b);pointer-events:none}
+#overlay{position:absolute;inset:0;background:#21182ddd;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;z-index:10;padding:20px}
+#overlay h2{color:#ffd45b;font-size:34px;margin:0}
+button{border:0;border-radius:12px;background:#ffc52e;color:#321b35;font-weight:bold;font-size:18px;padding:12px 23px;cursor:pointer;box-shadow:0 4px #a35b1b}
+.controls{display:flex;justify-content:center;gap:16px;margin:12px}
+.controls button{width:64px;padding:10px;font-size:24px}
+.note{font-size:13px;color:#d9cbe7;margin:4px 12px}
+@media(max-width:520px){#stage{min-height:420px}.hud{font-size:15px;gap:15px}#mascot{width:88px;height:122px}}
 </style>
 </head>
 <body>
-
 <h1>📚 ŁAP KSIĄŻKI! 📚</h1>
-
-<div class="info">
-  <span>⭐ Punkty: <b id="score">0</b></span>
-  <span>❤️ Życia: <b id="lives">3</b></span>
+<div class="hud"><span>⭐ Punkty: <b id="score">0</b></span><span>❤️ Życia: <b id="lives">3</b></span><span>🏆 Rekord: <b id="best">0</b></span></div>
+<div id="stage">
+  <div id="overlay"><h2>Łap Książki!</h2><p>Książki jadą po czterech ukośnych torach.<br>Przemieszczaj bohaterkę między stanowiskami i łap je do koszyka.</p><button id="start">GRAJ</button></div>
 </div>
-
-<div id="game">
-  <div class="shelves">
-    <div class="lane"></div>
-    <div class="lane"></div>
-    <div class="lane"></div>
-    <div class="lane"></div>
-  </div>
-
-  <div id="books"></div>
-
-  <div id="player">
-    <img src="assets/Fioletowy%203D.webp" alt="Fioletowa książka">
-    <div class="basket">🧺</div>
-  </div>
-
-  <div id="message">
-    <h2>Łap Książki!</h2>
-    <p>Łap spadające książki do koszyka!</p>
-    <p>Nie pozwól im spaść na podłogę.</p>
-    <button onclick="startGame()">GRAJ</button>
-  </div>
-</div>
-
-<div class="controls">
-  <button onclick="move(-1)">⬅</button>
-  <button onclick="move(1)">➡</button>
-</div>
-
-<div class="hint">
-  Sterowanie: strzałki klawiatury lub przyciski na ekranie.
-</div>
-
+<div class="controls"><button data-move="left">◀</button><button data-move="up">▲</button><button data-move="down">▼</button><button data-move="right">▶</button></div>
+<div class="note">Sterowanie: strzałki klawiatury. Na telefonie użyj przycisków.</div>
 <script>
-const game = document.getElementById("game");
-const player = document.getElementById("player");
-const booksBox = document.getElementById("books");
-const message = document.getElementById("message");
-
-let lane = 1;
-let score = 0;
-let lives = 3;
-let books = [];
-let running = false;
-let lastSpawn = 0;
-let lastTime = 0;
-let animationId;
-let speed = 180;
-
-function updatePlayer() {
-  player.style.left = (lane * 25) + "%";
+const stage=document.getElementById('stage'), overlay=document.getElementById('overlay');
+const scoreEl=document.getElementById('score'),livesEl=document.getElementById('lives'),bestEl=document.getElementById('best');
+const lanes=[
+ {x1:.05,y1:.18,x2:.43,y2:.43,catchX:.43,catchY:.43,side:'leftTop'},
+ {x1:.05,y1:.54,x2:.43,y2:.79,catchX:.43,catchY:.79,side:'leftBottom'},
+ {x1:.95,y1:.18,x2:.57,y2:.43,catchX:.57,catchY:.43,side:'rightTop'},
+ {x1:.95,y1:.54,x2:.57,y2:.79,catchX:.57,catchY:.79,side:'rightBottom'}
+];
+let W=0,H=0,player=0,score=0,lives=3,best=Number(localStorage.getItem('lapKsiazkiBest')||0),items=[],running=false,last=0,spawn=0,raf=0,speed=0.00022;
+bestEl.textContent=best;
+function point(l,t){return{x:(l.x1+(l.x2-l.x1)*t)*W,y:(l.y1+(l.y2-l.y1)*t)*H}}
+function line(x1,y1,x2,y2,cls){const el=document.createElement('div');el.className=cls;const dx=x2-x1,dy=y2-y1;el.style.left=x1+'px';el.style.top=y1+'px';el.style.width=Math.hypot(dx,dy)+'px';el.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;stage.appendChild(el)}
+function build(){stage.querySelectorAll('.shelf,.track').forEach(e=>e.remove());W=stage.clientWidth;H=stage.clientHeight;
+ // Four unmistakable diagonal shelf channels, mirrored left/right.
+ lanes.forEach(l=>{let a=point(l,0),b=point(l,1);line(a.x,a.y,b.x,b.y,'shelf');line(a.x,a.y-9,b.x,b.y-9,'track');});
+ // central library back wall and vertical dividers
+ for(let i=1;i<4;i++){const d=document.createElement('div');d.style.cssText=`position:absolute;left:${i*25}%;top:0;bottom:0;width:5px;background:#4b2b24;opacity:.42;z-index:0`;stage.appendChild(d)}
+ positionPlayer();
 }
-
-function move(direction) {
-  if (!running) return;
-  lane = Math.max(0, Math.min(3, lane + direction));
-  updatePlayer();
-}
-
-document.addEventListener("keydown", e => {
-  if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") move(-1);
-  if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") move(1);
-});
-
-function startGame() {
-  cancelAnimationFrame(animationId);
-  score = 0;
-  lives = 3;
-  lane = 1;
-  speed = 180;
-  books = [];
-  booksBox.innerHTML = "";
-  running = true;
-  lastSpawn = 0;
-  lastTime = 0;
-  updatePlayer();
-  updateInfo();
-  message.style.display = "none";
-  animationId = requestAnimationFrame(loop);
-}
-
-function updateInfo() {
-  document.getElementById("score").textContent = score;
-  document.getElementById("lives").textContent = lives;
-}
-
-function spawnBook() {
-  const b = document.createElement("div");
-  b.className = "book";
-  b.textContent = ["📕", "📗", "📘", "📙"][Math.floor(Math.random() * 4)];
-
-  const l = Math.floor(Math.random() * 4);
-  b.style.left = ((l + 0.5) * 25) + "%";
-  b.style.top = "-45px";
-  booksBox.appendChild(b);
-
-  books.push({ element: b, lane: l, y: -45 });
-}
-
-function loop(time) {
-  if (!running) return;
-
-  if (!lastTime) lastTime = time;
-  const dt = Math.min((time - lastTime) / 16.67, 3);
-  lastTime = time;
-
-  const now = time;
-
-  if (now - lastSpawn > Math.max(430, 1050 - score * 12)) {
-    spawnBook();
-    lastSpawn = now;
-  }
-
-  speed = 180 + score * 2;
-
-  const height = game.clientHeight;
-
-  for (let i = books.length - 1; i >= 0; i--) {
-    const b = books[i];
-    b.y += speed * dt / 60;
-    b.element.style.top = b.y + "px";
-
-    if (b.y >= height - 155) {
-      if (b.lane === lane) {
-        score++;
-      } else {
-        lives--;
-      }
-
-      b.element.remove();
-      books.splice(i, 1);
-      updateInfo();
-
-      if (lives <= 0) {
-        endGame();
-        return;
-      }
-    }
-  }
-
-  animationId = requestAnimationFrame(loop);
-}
-
-function endGame() {
-  running = false;
-  message.style.display = "flex";
-  message.innerHTML = `
-    <h2>Koniec gry!</h2>
-    <p>Twój wynik: <b>${score}</b> punktów</p>
-    <button onclick="startGame()">ZAGRAJ PONOWNIE</button>
-  `;
-}
-
-updatePlayer();
+const mascot=document.createElement('img');mascot.id='mascot';mascot.src='assets/posta%C4%87.png';mascot.alt='Fioletowa książka';stage.appendChild(mascot);
+const basket=document.createElement('div');basket.id='basket';basket.textContent='🧺';stage.appendChild(basket);
+function positionPlayer(){const l=lanes[player],p=point(l,1);mascot.style.left=(p.x-52)+'px';mascot.style.top=(p.y+4)+'px';basket.style.left=(p.x-17)+'px';basket.style.top=(p.y+77)+'px';}
+function move(dir){if(!running)return; // classic four stations: left upper, left lower, right upper, right lower
+ if(dir==='left' && player>=2)player-=2;
+ if(dir==='right' && player<2)player+=2;
+ if(dir==='up' && player%2===1)player-=1;
+ if(dir==='down' && player%2===0)player+=1;
+ positionPlayer();}
+document.addEventListener('keydown',e=>{const m={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.key];if(m){e.preventDefault();move(m)}});
+document.querySelectorAll('[data-move]').forEach(b=>b.addEventListener('click',()=>move(b.dataset.move)));
+function spawnBook(){const lane=Math.floor(Math.random()*4),el=document.createElement('div');el.className='book';const colors=['#d94c42','#397ac5','#4a9b61','#e0a52e','#8d59b5'];el.style.background=colors[Math.floor(Math.random()*colors.length)];stage.appendChild(el);items.push({lane,t:0,el})}
+function updateHUD(){scoreEl.textContent=score;livesEl.textContent=lives;bestEl.textContent=best}
+function end(){running=false;overlay.style.display='flex';overlay.innerHTML=`<h2>Koniec gry!</h2><p>Zdobyte punkty: <b>${score}</b></p><button id="again">ZAGRAJ PONOWNIE</button>`;document.getElementById('again').onclick=start}
+function loop(ts){if(!running)return;const dt=Math.min(ts-last,40)||16;last=ts;if(ts-spawn>Math.max(520,1450-score*13)){spawnBook();spawn=ts}
+ speed=.00019+score*.000001;
+ for(let i=items.length-1;i>=0;i--){const o=items[i];o.t+=dt*speed;const p=point(lanes[o.lane],Math.min(o.t,1));o.el.style.left=(p.x-17)+'px';o.el.style.top=(p.y-13)+'px';
+ if(o.t>=1){if(o.lane===player){score++;if(score>best){best=score;localStorage.setItem('lapKsiazkiBest',best)}}else lives--;o.el.remove();items.splice(i,1);updateHUD();if(lives<=0){end();return}}
+ }
+ raf=requestAnimationFrame(loop)}
+function start(){cancelAnimationFrame(raf);items.forEach(o=>o.el.remove());items=[];score=0;lives=3;player=0;spawn=0;last=0;updateHUD();positionPlayer();overlay.style.display='none';running=true;raf=requestAnimationFrame(loop)}
+document.getElementById('start').onclick=start;
+window.addEventListener('resize',build);build();
 </script>
-</body>
-</html>
+</body></html>
